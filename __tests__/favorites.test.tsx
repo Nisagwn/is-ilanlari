@@ -4,11 +4,12 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import JobsScreen from '@/app/(tabs)/index';
 import FavoritesScreen from '@/app/(tabs)/favorites';
 
-import { makeJob, makePage, mockApi, renderScreen } from '../test/helpers';
+import { makeDetail, makeJob, makePage, mockApi, renderScreen } from '../test/helpers';
 
 jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
   const router = { push: jest.fn() };
-  return { useRouter: () => router };
+  return { useRouter: () => router, useFocusEffect: useEffect };
 });
 
 beforeEach(() => AsyncStorage.clear());
@@ -17,6 +18,13 @@ function mockOffline() {
   mockApi(() => {
     throw new TypeError('Network request failed');
   });
+}
+
+function saveFavorite() {
+  return AsyncStorage.setItem(
+    'favorites:v1',
+    JSON.stringify([{ job: makeJob(7, 'Veri Analisti'), isClosed: false }]),
+  );
 }
 
 test('listeden eklenen favori, uygulama bağlantısız yeniden açılınca da görünür', async () => {
@@ -32,10 +40,7 @@ test('listeden eklenen favori, uygulama bağlantısız yeniden açılınca da g�
 });
 
 test('favorilerden çıkarılan ilan telefondan da silinir', async () => {
-  await AsyncStorage.setItem(
-    'favorites:v1',
-    JSON.stringify([{ job: makeJob(7, 'Veri Analisti'), isClosed: false }]),
-  );
+  await saveFavorite();
   mockOffline();
   await renderScreen(<FavoritesScreen />);
 
@@ -43,4 +48,28 @@ test('favorilerden çıkarılan ilan telefondan da silinir', async () => {
 
   expect(screen.getByText('Henüz favorin yok')).toBeOnTheScreen();
   await waitFor(async () => expect(await AsyncStorage.getItem('favorites:v1')).toBe('[]'));
+});
+
+test('yayından kaldırılan favori silinmez, işaretlenir ve bu bilgi bağlantı yokken de korunur', async () => {
+  await saveFavorite();
+  mockApi(() => ({ status: 410 }));
+  const app = await renderScreen(<FavoritesScreen />);
+  expect(await screen.findByText('Yayından kaldırıldı')).toBeOnTheScreen();
+  await app.unmount();
+
+  mockOffline();
+  await renderScreen(<FavoritesScreen />);
+  expect(await screen.findByText(/Bağlantı yok/)).toBeOnTheScreen();
+  expect(screen.getByText('Veri Analisti')).toBeOnTheScreen();
+  expect(screen.getByText('Yayından kaldırıldı')).toBeOnTheScreen();
+});
+
+test('favoriler güncellenince ilanın açıklaması da telefona kaydedilir', async () => {
+  await saveFavorite();
+  mockApi(() => ({ body: makeDetail(7, 'Veri Analisti') }));
+  await renderScreen(<FavoritesScreen />);
+
+  await waitFor(async () =>
+    expect(await AsyncStorage.getItem('favorites:v1')).toContain('Veri Analisti açıklaması'),
+  );
 });

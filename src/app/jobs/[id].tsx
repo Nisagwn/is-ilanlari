@@ -1,4 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { hasErrorKind } from '@/api/client';
@@ -14,12 +15,18 @@ import { spacing } from '@/theme';
 export default function JobDetailScreen() {
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const { data, error, isFetching, refetch } = useJob(id);
-  const { favorites, toggleFavorite } = useFavorites();
+  const { favorites, toggleFavorite, updateFavorite } = useFavorites();
 
   const favorite = favorites.find(({ job }) => job.id === id);
-  const isClosed = hasErrorKind(error, 'closed');
+  // Cevap gelene kadar (veya bağlantı yokken) telefonda kayıtlı son durum geçerlidir.
+  const isClosed = hasErrorKind(error, 'closed') || (!data && favorite?.isClosed === true);
   // Kapanan ilanın eski içeriği yalnızca kullanıcı onu favorilerine kaydettiyse gösterilir.
-  const job = isClosed ? favorite?.job : data;
+  const job = isClosed ? favorite?.job : (data ?? favorite?.job);
+
+  useEffect(() => {
+    if (hasErrorKind(error, 'closed')) updateFavorite(id, { isClosed: true });
+    else if (data) updateFavorite(id, { job: data, isClosed: false });
+  }, [id, data, error, updateFavorite]);
 
   if (!job) {
     if (isClosed) {
@@ -51,7 +58,15 @@ export default function JobDetailScreen() {
       />
       <ScrollView contentContainerStyle={styles.content}>
         {isClosed && <Banner message="Bu ilan yayından kaldırıldı. Kaydettiğin bilgileri görüyorsun." />}
-        <JobInfo job={job} missingDetailText="Bu ilanın açıklaması kaydedilmemişti." />
+        {error && !isClosed && (
+          <Banner message="İlan güncellenemedi. Son bilinen bilgileri görüyorsun." onRetry={refetch} />
+        )}
+        <JobInfo
+          job={job}
+          missingDetailText={
+            isFetching ? 'Açıklama yükleniyor…' : 'Bu ilanın açıklaması telefona kaydedilmemişti.'
+          }
+        />
       </ScrollView>
     </>
   );
