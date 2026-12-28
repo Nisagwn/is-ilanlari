@@ -26,9 +26,21 @@ export default function TabLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'İş ilanları', tabBarLabel: 'İlanlar', tabBarIcon: tabIcon('briefcase') }}
+        options={{
+          title: 'İş ilanları',
+          tabBarLabel: 'İlanlar',
+          tabBarAccessibilityLabel: 'İlanlar',
+          tabBarIcon: tabIcon('briefcase'),
+        }}
       />
-      <Tabs.Screen name="favorites" options={{ title: 'Favoriler', tabBarIcon: tabIcon('heart') }} />
+      <Tabs.Screen
+        name="favorites"
+        options={{
+          title: 'Favoriler',
+          tabBarAccessibilityLabel: 'Favoriler',
+          tabBarIcon: tabIcon('heart'),
+        }}
+      />
     </Tabs>
   );
 }
