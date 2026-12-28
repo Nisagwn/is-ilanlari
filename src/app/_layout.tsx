@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 
 import { createQueryClient } from '@/api/queryClient';
+import { FavoritesProvider } from '@/favorites/FavoritesProvider';
 import { colors } from '@/theme';
 
 export default function RootLayout() {
@@ -12,16 +13,18 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          contentStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.primary,
-          headerTitleStyle: { color: colors.text },
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="jobs/[id]" options={{ title: 'İlan detayı', headerBackTitle: 'Geri' }} />
-      </Stack>
+      <FavoritesProvider>
+        <Stack
+          screenOptions={{
+            contentStyle: { backgroundColor: colors.background },
+            headerTintColor: colors.primary,
+            headerTitleStyle: { color: colors.text },
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="jobs/[id]" options={{ title: 'İlan detayı', headerBackTitle: 'Geri' }} />
+        </Stack>
+      </FavoritesProvider>
     </QueryClientProvider>
   );
 }

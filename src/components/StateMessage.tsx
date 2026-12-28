@@ -39,7 +39,13 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => 
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xl,
+    gap: spacing.md,
+  },
   title: { color: colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' },
   description: {
     color: colors.textMuted,

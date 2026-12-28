@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, FlatList, type ListRenderItem, StyleSheet, Text, View } from 'react-native';
 
 import type { JobFilters, JobSummary } from '@/api/jobs';
+import { useFavorites } from '@/favorites/FavoritesProvider';
 import { useJobs } from '@/hooks/useJobs';
 import { colors, spacing } from '@/theme';
 
@@ -14,11 +15,20 @@ import { ErrorState, StateMessage } from './StateMessage';
 export function JobList({ filters }: { filters: JobFilters }) {
   const router = useRouter();
   const query = useJobs(filters);
+  const { favorites, toggleFavorite } = useFavorites();
+  const favoriteIds = useMemo(() => new Set(favorites.map(({ job }) => job.id)), [favorites]);
 
   const openJob = useCallback((id: number) => router.push(`/jobs/${id}`), [router]);
   const renderItem = useCallback<ListRenderItem<JobSummary>>(
-    ({ item }) => <JobCard job={item} onPress={openJob} />,
-    [openJob],
+    ({ item }) => (
+      <JobCard
+        job={item}
+        isFavorite={favoriteIds.has(item.id)}
+        onPress={openJob}
+        onToggleFavorite={toggleFavorite}
+      />
+    ),
+    [favoriteIds, openJob, toggleFavorite],
   );
 
   if (query.isPending) return <LoadingState label="İlanlar yükleniyor…" />;

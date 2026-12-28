@@ -7,7 +7,11 @@ import { colors, radius, spacing } from '@/theme';
 type Props = { value: string | null; onChange: (city: string | null) => void };
 
 export function CityFilter({ value, onChange }: Props) {
-  const { data: cities, isError, refetch } = useQuery({
+  const {
+    data: cities,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['cities'],
     queryFn: ({ signal }) => fetchCities(signal),
     staleTime: Infinity,
