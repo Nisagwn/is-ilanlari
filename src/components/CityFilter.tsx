@@ -29,7 +29,9 @@ export function CityFilter({ value, onChange }: Props) {
       {cities?.map((city) => (
         <Chip key={city} label={city} isSelected={value === city} onPress={() => onChange(city)} />
       ))}
-      {isError && <Chip label="Şehirler yüklenemedi, tekrar dene" isSelected={false} onPress={refetch} />}
+      {isError && (
+        <Chip label="Şehirler yüklenemedi, tekrar dene" isSelected={false} onPress={() => refetch()} />
+      )}
     </ScrollView>
   );
 }

@@ -8,7 +8,8 @@ export function Button({ label, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      // Dokunma olayı refetch gibi seçenek alan fonksiyonlara argüman olarak gitmesin.
+      onPress={() => onPress()}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       <Text style={styles.label}>{label}</Text>

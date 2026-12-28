@@ -10,7 +10,7 @@ export function Banner({ message, onRetry }: Props) {
     <View accessibilityRole="alert" style={styles.banner}>
       <Text style={styles.message}>{message}</Text>
       {onRetry && (
-        <Pressable accessibilityRole="button" hitSlop={spacing.md} onPress={onRetry}>
+        <Pressable accessibilityRole="button" hitSlop={spacing.md} onPress={() => onRetry()}>
           <Text style={styles.action}>Tekrar dene</Text>
         </Pressable>
       )}
