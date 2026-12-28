@@ -1,6 +1,7 @@
 import { API_URL } from './config';
 
-const TIMEOUT_MS = 10_000;
+// API'nin bilinen en yavaş cevabı 2,5 saniye; bundan uzun sessizlik bağlantı sorunu sayılır.
+const TIMEOUT_MS = 6_000;
 
 /** network: sunucuya ulaşılamadı, closed: ilan yayından kaldırıldı (410). */
 export type ApiErrorKind = 'network' | 'closed' | 'notFound' | 'server';
