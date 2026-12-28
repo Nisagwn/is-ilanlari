@@ -3,6 +3,16 @@ import { Tabs } from 'expo-router/js-tabs';
 
 import { colors } from '@/theme';
 
+function tabIcon(name: 'briefcase' | 'heart') {
+  return ({ focused, size }: { focused: boolean; size: number }) => (
+    <Ionicons
+      name={focused ? name : `${name}-outline`}
+      color={focused ? colors.primary : colors.textMuted}
+      size={size}
+    />
+  );
+}
+
 export default function TabLayout() {
   return (
     <Tabs
@@ -16,19 +26,9 @@ export default function TabLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{
-          title: 'İş ilanları',
-          tabBarLabel: 'İlanlar',
-          tabBarIcon: ({ color, size }) => <Ionicons name="briefcase-outline" color={color} size={size} />,
-        }}
+        options={{ title: 'İş ilanları', tabBarLabel: 'İlanlar', tabBarIcon: tabIcon('briefcase') }}
       />
-      <Tabs.Screen
-        name="favorites"
-        options={{
-          title: 'Favoriler',
-          tabBarIcon: ({ color, size }) => <Ionicons name="heart-outline" color={color} size={size} />,
-        }}
-      />
+      <Tabs.Screen name="favorites" options={{ title: 'Favoriler', tabBarIcon: tabIcon('heart') }} />
     </Tabs>
   );
 }
